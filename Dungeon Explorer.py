@@ -3,11 +3,27 @@ import sys
 import random as rand
 
 MAX_VICTORIES = 10 # Current max room limit, not hardcoded
+PHOENIX_NECK = False
+BOSS_FIGHT = False
 
 #Enemy list setup - [NAME,HP,DEF,ACC,DMG]
-WEAK_SET = [[""],["",],["",],["",],["",]]
-MEDIUM_SET = [[]]
-STRONG_SET = [[]]
+WEAK_SET = [["Monk of Zamorak",20,18,25,7],["Skeleton",22,20,24,5],["Hobgoblin",24,20,22,5],["Black Knight",25,22,25,5],["Flesh Crawler",18,10,40,5]]
+MEDIUM_SET = [["Monk of Zamorak",25,25,25,7],["Skeleton",30,24,24,6],["Hobgoblin",29,24,22,5],["Black Knight",30,25,25,5],["Flesh Crawler",25,10,40,5]]
+STRONG_SET = [["Monk of Zamorak",25,25,25,7],["Skeleton",30,24,24,6],["Hobgoblin",29,24,22,5],["Black Knight",30,25,25,5],["Flesh Crawler",25,10,40,5]]
+BOSS_SET = [["Monk of Zamorak",25,25,25,7],["Skeleton",30,24,24,6],["Hobgoblin",29,24,22,5],["Black Knight",30,25,25,5],["Flesh Crawler",25,10,40,5]]
+#MITH TIER
+#GEAR - [NAME,DEF,ACC,DMG,SLOT] - WEP,HELM,BODY,LEG (0,1,2,3)
+#ANY CLASS CAN WEAR ANY GEAR CURRENTLY - MAKES NO SENSE IN RS ACCURACY TERMS.
+#MAKE ITEMS CLASS ONLY? -> LOWERS LOOT DIVERSITY -> INCREASES SENSE OF CLASS
+#WILL DO IF I DONT RUN OUT OF TIME
+DROP_TABLES_GEAR_WEAK = [["Mithril Scimitar",0,30,14,0],["Mithril Full Helm",15,0,0,1],["Mithril Platebody",30,0,0,2],["Mithril Platelegs",25,0,0,3],
+                         ["Mystic Air Staff",0,15,16,0],["Mystic Hat",5,8,0,1],["Mystic Robe Top",12,12,1,2],["Mystic Robe Bottom",8,8,0,3],
+                         ["Maple Longbow",0,18,12,0],["Robin Hood Hat",8,10,0,1],["Rangers' Tunic",18,16,0,2],["Rangers' Tights",12,12,0,3]]
+#RUNE TIER
+DROP_TABLES_GEAR_MEDIUM = [[]]
+#DRAGON TIER
+DROP_TABLES_GEAR_STRONG = [[]]
+DROP_TABLES_FOOD = [["Tuna",10],["Lobster",12],["Swordfish",14],["Monkfish",16],["Shark",20],["Manta Ray",22],["Marlin",24]]
 
 def startingMenu():
     print("""<===]-- RuneScape Dungeons --[===>
@@ -36,7 +52,7 @@ def newgame():
     gold = 0
     victories = 0
     inventory = []
-    # Gear format -> [NAME,DEF,ACC(ADDITIVE),DMG(ADDITIVE)]
+    # Gear format -> [NAME,DEF,ACC(ADDITIVE),DMG(ADDITIVE),SLOT]
     # Gear list of lists format -> [[WEAPON],[HAT],[CHEST],[LEGS]]
     print("""Choose a class:
 1. Warrior
@@ -49,22 +65,22 @@ def newgame():
         except ValueError:
             print("Invalid input, try again.")
     if characterClass == 1: # Warrior
-        gear = [["Iron Scimitar",0,10,5],
-                ["Iron Full Helm",3,0,0],
-                ["Iron Platebody",4,0,0],
-                ["Iron Platelegs",4,0,0]]
+        gear = [["Steel Scimitar",0,20,10,0],#["Iron Scimitar",0,10,5]
+                ["Steel Full Helm",10,0,0,1],
+                ["Steel Platebody",20,0,0,2],
+                ["Steel Platelegs",18,0,0,3]] #CHANGE BASE QUAL TO STEEL?
         className = "Warrior"
     elif characterClass == 2: # Ranger
-        gear = [["Oak Shortbow",0,12,4],
-                ["Coif",1,1,0],
-                ["Studded Body",2,2,0],
-                ["Studded Chaps",2,2,0]]
+        gear = [["Willow Shortbow",0,12,8,0],
+                ["Snakeskin Coif",6,6,0,1],
+                ["Snakeskin Body",15,12,0,2],
+                ["Snakeskin Chaps",8,6,0,3]]
         className = "Ranger"
     elif characterClass == 3: # Mage
-        gear = [["Magic Staff",0,10,5],
-                ["Wizard Hat",0,2,0],
-                ["Wizard Robe",1,3,0],
-                ["Wizard Skirt",1,3,0]]
+        gear = [["Staff of Fire",0,10,12,0],
+                ["Xerician Hat",3,5,0,1],
+                ["Xerician Top",8,8,0,2],
+                ["Xerician Robe",5,5,0,3]]
         className = "Mage"
 
     return name,health,gold,victories,inventory,gear,className
@@ -79,39 +95,160 @@ def getStats(gear):
     return gearStats
 
 def getEncounter():
-    fate = rand.randint(1,1000)
-    # Encounters - Monsters (50%) Treasure (15%) Supplies[Food] (15%) Dead Adventurer (10%) Empty Room (9.9%) MegaRare (0.1%)
-    if fate < 500:
+    if BOSS_FIGHT == True:
         return "monster"
-    elif fate < 650:
+    fate = rand.randint(1,1000)
+    #WILL SKIP DEAD ADVENTURER FOR NOW - NEED TO CUT BACK ON SCOPE - [Monsters (50%) Treasure (15%) Supplies[Food] (15%) Dead Adventurer (10%) Empty Room (9.9%) MegaRare (0.1%)]
+    # Encounters - Monsters (50%) Treasure (20%) Supplies[Food] (20%) Empty Room (9.9%) MegaRare (0.1%)
+    if fate < 0:
+        return "monster"
+        """
+    elif fate < 700:
         return "treasure"
-    elif fate < 800:
-        return "supplies"
     elif fate < 900:
-        return "corpse"
-    elif fate < 1000:
+        return "supplies"
+        """
+    elif fate <= 1000:
         return "empty"
-    elif fate == 1000: #Jackpot!
-        return "jackpot"
+    #elif fate == 1000: #Jackpot!
+        #return "jackpot"
 
 def getMonster(victories):
     # Monster sets are based on victories - more victories = stronger enemies
     # This is because more victories = better gear = stronger player
     
     if victories < 3: #Weak set
-        pass
+        return rand.choice(WEAK_SET)
     elif victories < 6: #Medium set
-        pass
-    elif victories < MAX_VICTORIES: #Strong set, space for more sets
-        pass
-    
-def explore(health,gold,victories,inventory,gear):
-    if victories == MAX_VICTORIES-1:
-        boss = getBoss()
+        return rand.choice(MEDIUM_SET)
+    elif victories < MAX_VICTORIES-1: #Strong set, space for more sets
+        return rand.choice(STRONG_SET)
+    elif victories < MAX_VICTORIES:
+        return rand.choice(BOSS_SET)
+        
+
+def monsterDrop(monster):
+    lootRoll = rand.randint(0,11)
+    for enemy in WEAK_SET:
+        if monster[0] in enemy:
+            
+    #if monster[0] in WEAK_SET:
+            foodRoll = rand.randint(0,2)
+            lootGet = DROP_TABLES_GEAR_WEAK[lootRoll]
+            goldRoll = rand.randint(8,20)
+    if monster[0] in MEDIUM_SET:
+        foodRoll = rand.randint(2,4)
+        lootGet = DROP_TABLES_GEAR_MEDIUM[lootRoll]
+        goldRoll = rand.randint(15,28)
+    if monster[0] in STRONG_SET:
+        foodRoll = rand.randint(4,6)
+        lootGet = DROP_TABLES_GEAR_STRONG[lootRoll]
+        goldRoll = rand.randint(22,39)
+
+    foodGet = DROP_TABLES_FOOD[foodRoll]
+    return [foodGet,lootGet,goldRoll]
+
+def combatRoll(monster,health,gearStats,gold,victories):
+    global PHOENIX_NECK
+    if gearStats[1] > monster[2]:
+        hitChance = 1 - (monster[2] + 2)/(2 * (gearStats[1] + 1))
+    else:
+        hitChance = gearStats[1] / (2 * (monster[2] + 1))
+    hitRoll = rand.random()
+    damageRoll = rand.randint(1,gearStats[2])
+    if hitRoll < hitChance:
+        monster[1] -= damageRoll
+        print(f"You hit the {monster[0]} for {damageRoll} damage!")
+    else:
+        print(f"You missed the {monster[0]}!")
+        
+    if monster[3] > gearStats[0]:
+        hitChance = 1 - (gearStats[0] + 2)/(2 * (monster[3] + 1))
+    else:
+        hitChance = monster[3] / (2 * (gearStats[0] + 1))
+    hitRoll = rand.random()
+    damageRoll = rand.randint(1,monster[4])
+    if hitRoll < hitChance:
+        health -= damageRoll
+        print(f"The {monster[0]} hits you for {damageRoll} damage!")
+    else:
+        print(f"The {monster[0]} misses you!")
+
+    if health <= 0 and PHOENIX_NECK == False:
+        win = False
+        gameOver(win,health,gold,victories)
+    elif health <= 0 and PHOENIX_NECK == True:
+        print("The necklace the wizard gave you shatters, revitalizing you! (+29 HP)")
+        health += 29
+        PHOENIX_NECK = False
+    return monster,health
+        
+
+def gameOver(win,health,gold,victories):
+    if win == False:
+        #print("You have died. Game Over.")
+        print("""You are dead, dead, dead
+You are dead, dead, dead
+Thought you were hot, guess what you're not
+You brought your whole adventure to a screeching halt
+You are so~ so~ de~ad.""")
+        #find a way to display stats
+        print(f"""Rooms Explored: {victories}
+Total Gold: {gold}
+Game Over!""")
+    if win == True:
+        print(f"""Congratulations!
+You escaped the dungeon!
+Rooms Explored: {victories}
+Remaining Health: {health}
+Total Gold: {gold}
+You Win!""")
+    main()
+
+
+def combat(monster,health,gearStats,gear,gold,victories,win):
+    print(f"You encounter a(n) {monster[0]}!")
+    while True:
+        print(f"Your Health: {health}")
+        print(f"{monster[0]} Health: {monster[1]}")
+        print("1. Attack")
+        print("2. Run Away")
+        choice = int(input("Enter your choice: "))
+        if choice == 1:
+            monster,health = combatRoll(monster,health,gearStats,gold,victories)
+            if monster[1] <= 0 and BOSS_FIGHT == False:
+                print(f"You killed the {monster[0]}!")
+                drop = monsterDrop(monster)#FOOD,LOOT,GOLD
+                print(f"The monster dropped {drop[2]} gold, and a(n) {drop[0][0]}. You pocket both.")
+                print(f"The monster also dropped some equipment: {drop[1][0]}.")
+                print(f"The equipment's stats are: DEF[{drop[1][1]}] ACC[{drop[1][2]}] DMG[{drop[1][3]}]")
+                print(f"Comparison to your current gear: DEF[+{drop[1][1]-gear[drop[1][4]][1]}] ACC[+{drop[1][2]-gear[drop[1][4]][2]}] DMG[+{drop[1][3]-gear[drop[1][4]][3]}]")
+                if (equipChoice := input("Would you like to equip the new item? (y/n): ")) == "y":
+                    gear[drop[1][4]] =  drop[1]
+                else:
+                    print(f"You discard a(n) {drop[1][0]}")
+                return health,drop,gear,win
+            elif BOSS_FIGHT == True:
+                drop = [False,False,100]
+                win = True
+                return health,drop,gear,win
+        elif choice == 2:
+            runChance = rand.randint(1,2)
+            if runChance == 1:
+                print("You flee from combat.")
+                drop = [False,False,0]
+                return health,drop
+            elif runChance == 2:
+                print("You fail to get away. Combat continues.")
+
+  
+def explore(health,gold,victories,inventory,gear,gearStats,win):
     encounter = getEncounter()
     if encounter == "monster":
-        monster = getMonster(victories)
-        combat(monster)
+        baseMonster = getMonster(victories)
+        monster = baseMonster[:]
+        health,drop,gear = combat(monster,health,gearStats,gear,gold,victories)
+        return health,drop
     elif encounter == "treasure":
         treasure = getTreasure()
     elif encounter == "supplies":
@@ -124,13 +261,15 @@ def explore(health,gold,victories,inventory,gear):
 No highly esteemed deed is commemorated here.
 Nothing valued is here.'
 Unsettled, and bereft of gain, you forge onwards.""")
+        drop = [False,False,0]
+        return health,drop
     elif encounter == "jackpot":
         jackpot = getMega()
         
 
 def main():
-    phoenixNeck = False
     name,health,gold,victories,inventory,gear,className = startingMenu()
+    win = False
 
     while True:
         print(f"""<===]-- RuneScape Dungeons --[===>
@@ -164,7 +303,8 @@ The wizard continues: 'That necklace will save your life, but only once.
 Prepare thyself, and may fate shine upon you.'
 The wizard disappears in a puff of smoke.
 Emboldened, you continue onwards.""")
-            phoenixNeck = True
+            global PHOENIX_NECK,BOSS_FIGHT
+            PHOENIX_NECK = BOSS_FIGHT = True
         
         while True:
             try:
@@ -179,7 +319,16 @@ Emboldened, you continue onwards.""")
             inventory.append(foundFish)
             health -= 1
             """
-            explore(health,gold,victories,inventory,gear)
+            health,drop = explore(health,gold,victories,inventory,gear,gearStats,win)
+            #[foodGet,lootGet,goldRoll]
+            print(drop)
+            gold += drop[2]
+            if drop[0] != False:
+                inventory.append(drop[0])
+                
+            victories += 1
+            if BOSS_FIGHT == True and win == True:
+                gameOver(win,health,gold,victories)
             
         elif choice == 2: #Inventory AND Healing
             if inventory == []:
