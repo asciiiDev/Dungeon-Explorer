@@ -1,0 +1,9 @@
+#ANY CLASS CAN WEAR ANY GEAR CURRENTLY - MAKES NO SENSE IN RS ACCURACY TERMS.
+#MAKE ITEMS CLASS ONLY? -> LOWERS LOOT DIVERSITY -> INCREASES SENSE OF CLASS
+#WILL DO IF I DONT RUN OUT OF TIME
+
+#WILL SKIP DEAD ADVENTURER AND MEGARARE FOR NOW - NEED TO CUT BACK ON SCOPE
+#PREVIOUS SETUP -> [Monsters (50%) Treasure (15%) Supplies[Food] (15%) Dead Adventurer (10%) Empty Room (9.9%) MegaRare (0.1%)]
+
+Balancing is the biggest miss on this project, as it would take a considerable amount of time to make gear of each style properly balanced.
+Gear not being class only is the second biggest miss, you end up a mishmash of 3 different combat styles' gear which is nonsensical.
